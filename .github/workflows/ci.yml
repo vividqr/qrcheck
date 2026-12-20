@@ -30,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release view --repo slawekradzyminski/qrcheck --json tagName --jq .tagName)
-          gh release download "$tag" --repo slawekradzyminski/qrcheck --dir dist
+          tag=$(gh release view --repo vividqr/qrcheck --json tagName --jq .tagName)
+          gh release download "$tag" --repo vividqr/qrcheck --dir dist
           python3 npm/prepare.py dist "${tag#v}"
           bash npm/test-pack.sh

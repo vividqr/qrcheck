@@ -1,8 +1,8 @@
 # qrcheck
 
-[![CI](https://github.com/slawekradzyminski/qrcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/slawekradzyminski/qrcheck/actions/workflows/ci.yml)
+[![CI](https://github.com/vividqr/qrcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/vividqr/qrcheck/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/slawekradzyminski/qrcheck)](https://github.com/slawekradzyminski/qrcheck/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/vividqr/qrcheck)](https://github.com/vividqr/qrcheck/releases/latest)
 
 Find QR codes in artwork, catalogues and video before they go out. qrcheck is a local command line tool written in Rust. It uses the scanner behind [VividQR](https://www.vividqr.app/) and runs offline by default.
 
@@ -12,22 +12,22 @@ Prefer a browser? Try the [free VividQR web checker](https://www.vividqr.app/qr-
 
 ## Install
 
-On macOS or Linux, install from the [Homebrew tap](https://github.com/slawekradzyminski/homebrew-tap).
+On macOS or Linux, install from the [Homebrew tap](https://github.com/vividqr/homebrew-tap).
 
 ```sh
-brew install slawekradzyminski/tap/qrcheck
+brew install vividqr/tap/qrcheck
 ```
 
 
-Download the archive for your platform from the [latest release](https://github.com/slawekradzyminski/qrcheck/releases/latest), extract it and put `qrcheck` on your `PATH`.
+Download the archive for your platform from the [latest release](https://github.com/vividqr/qrcheck/releases/latest), extract it and put `qrcheck` on your `PATH`.
 
 | Platform | Archive |
 |---|---|
-| Linux x64 (GNU) | [`qrcheck-x86_64-unknown-linux-gnu.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-x86_64-unknown-linux-gnu.tar.gz) |
-| Linux arm64 (GNU) | [`qrcheck-aarch64-unknown-linux-gnu.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-aarch64-unknown-linux-gnu.tar.gz) |
-| macOS Apple Silicon | [`qrcheck-aarch64-apple-darwin.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-aarch64-apple-darwin.tar.gz) |
-| macOS Intel | [`qrcheck-x86_64-apple-darwin.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-x86_64-apple-darwin.tar.gz) |
-| Windows x64 | [`qrcheck-x86_64-pc-windows-msvc.zip`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-x86_64-pc-windows-msvc.zip) |
+| Linux x64 (GNU) | [`qrcheck-x86_64-unknown-linux-gnu.tar.gz`](https://github.com/vividqr/qrcheck/releases/latest/download/qrcheck-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux arm64 (GNU) | [`qrcheck-aarch64-unknown-linux-gnu.tar.gz`](https://github.com/vividqr/qrcheck/releases/latest/download/qrcheck-aarch64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon | [`qrcheck-aarch64-apple-darwin.tar.gz`](https://github.com/vividqr/qrcheck/releases/latest/download/qrcheck-aarch64-apple-darwin.tar.gz) |
+| macOS Intel | [`qrcheck-x86_64-apple-darwin.tar.gz`](https://github.com/vividqr/qrcheck/releases/latest/download/qrcheck-x86_64-apple-darwin.tar.gz) |
+| Windows x64 | [`qrcheck-x86_64-pc-windows-msvc.zip`](https://github.com/vividqr/qrcheck/releases/latest/download/qrcheck-x86_64-pc-windows-msvc.zip) |
 
 To build with stable Rust, run the following from the repository root.
 
@@ -105,10 +105,10 @@ Reports contain filenames and complete decoded web URLs, including any query tok
 
 ## GitHub Actions
 
-Run [QR Preflight by VividQR](https://github.com/slawekradzyminski/qrcheck-action) after checkout on a Linux or macOS runner. The action downloads the latest stable scanner by default. Set `version` to pin a specific release.
+Run [QR Preflight by VividQR](https://github.com/vividqr/qrcheck-action) after checkout on a Linux or macOS runner. The action downloads the latest stable scanner by default. Set `version` to pin a specific release.
 
 ```yaml
-- uses: slawekradzyminski/qrcheck-action@v1.0.0
+- uses: vividqr/qrcheck-action@v1.0.1
   with:
     path: artwork/
     report: qr-report.html

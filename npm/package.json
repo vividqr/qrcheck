@@ -6,7 +6,7 @@
   "homepage": "https://www.vividqr.app/qr-code-stopped-working",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/slawekradzyminski/qrcheck.git",
+    "url": "git+https://github.com/vividqr/qrcheck.git",
     "directory": "npm"
   },
   "bin": {

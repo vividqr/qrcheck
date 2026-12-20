@@ -20,4 +20,4 @@ qrcheck video.mp4 --interval 0.5 --json
 
 Video sampling may miss brief appearances. Always compare the number of decoded codes with your expected count.
 
-[Usage and examples](https://github.com/slawekradzyminski/qrcheck#quick-demo) · [Check a photo with VividQR](https://www.vividqr.app/qr-code-stopped-working)
+[Usage and examples](https://github.com/vividqr/qrcheck#quick-demo) · [Check a photo with VividQR](https://www.vividqr.app/qr-code-stopped-working)
