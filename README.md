@@ -12,6 +12,13 @@ Prefer a browser? Try the [free VividQR web checker](https://www.vividqr.app/qr-
 
 ## Install
 
+On macOS or Linux, install from the [Homebrew tap](https://github.com/slawekradzyminski/homebrew-tap).
+
+```sh
+brew install slawekradzyminski/tap/qrcheck
+```
+
+
 Download the archive for your platform from the [latest release](https://github.com/slawekradzyminski/qrcheck/releases/latest), extract it and put `qrcheck` on your `PATH`.
 
 | Platform | Archive |
@@ -95,6 +102,17 @@ Reports contain filenames and complete decoded web URLs, including any query tok
 | 0 | At least one code decoded in each file and no warnings |
 | 1 | Quality or destination warning, or a file with no decoded codes |
 | 2 | Invalid arguments, empty directory, read, decoder or report error |
+
+## GitHub Actions
+
+Run [QR Preflight by VividQR](https://github.com/slawekradzyminski/qrcheck-action) after checkout on a Linux or macOS runner. The action downloads the latest stable scanner by default. Set `version` to pin a specific release.
+
+```yaml
+- uses: slawekradzyminski/qrcheck-action@v1.0.0
+  with:
+    path: artwork/
+    report: qr-report.html
+```
 
 ## Development
 

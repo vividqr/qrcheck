@@ -21,3 +21,16 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo test --locked --all-features -- --include-ignored
+      - run: cargo package --locked --list
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Exercise npm packaging with the last published binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo slawekradzyminski/qrcheck --json tagName --jq .tagName)
+          gh release download "$tag" --repo slawekradzyminski/qrcheck --dir dist
+          python3 npm/prepare.py dist "${tag#v}"
+          bash npm/test-pack.sh

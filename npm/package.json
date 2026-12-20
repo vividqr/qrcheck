@@ -1,0 +1,24 @@
+{
+  "name": "qrcheck",
+  "version": "0.1.0",
+  "description": "Check QR codes in images, PDFs and video locally.",
+  "license": "MIT",
+  "homepage": "https://www.vividqr.app/qr-code-stopped-working",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slawekradzyminski/qrcheck.git",
+    "directory": "npm"
+  },
+  "bin": {
+    "qrcheck": "cli.cjs"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "files": [
+    "cli.cjs",
+    "bin/",
+    "LICENSE",
+    "README.md"
+  ]
+}
