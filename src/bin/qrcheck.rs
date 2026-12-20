@@ -238,7 +238,8 @@ fn display(report: &Report) {
         }
     }
     println!(
-        "{total} decoded · {warnings} with issues · {duplicates} repeated URLs · {}",
+        "{total} decoded · {warnings} with issues · {duplicates} repeated URL{} · {}",
+        if duplicates == 1 { "" } else { "s" },
         if report.links_checked {
             "link checks enabled"
         } else {

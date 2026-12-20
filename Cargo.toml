@@ -3,7 +3,10 @@ name = "qrcheck"
 version = "0.1.0"
 edition = "2021"
 description = "Check QR codes in images, PDFs and sampled video frames."
-license = "UNLICENSED"
+license = "MIT"
+repository = "https://github.com/slawekradzyminski/qrcheck"
+homepage = "https://www.vividqr.app/qr-code-stopped-working"
+readme = "README.md"
 publish = false
 
 [lib]

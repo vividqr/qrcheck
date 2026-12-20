@@ -1,20 +1,73 @@
 # qrcheck
 
-Find QR codes in artwork, catalogues and video before they go out. Built with Rust using the scanner behind [VividQR](https://www.vividqr.app/qr-code-stopped-working).
+[![CI](https://github.com/slawekradzyminski/qrcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/slawekradzyminski/qrcheck/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/slawekradzyminski/qrcheck)](https://github.com/slawekradzyminski/qrcheck/releases/latest)
 
-## Quick start
+Find QR codes in artwork, catalogues and video before they go out. qrcheck is a local command line tool written in Rust. It uses the scanner behind [VividQR](https://www.vividqr.app/) and runs offline by default.
 
-Build with stable Rust and Cargo. Images work directly. For PDFs install Poppler (`pdftoppm`). For video install FFmpeg. On macOS use `brew install poppler ffmpeg`. On Debian or Ubuntu use `sudo apt install poppler-utils ffmpeg`.
+Prefer a browser? Try the [free VividQR web checker](https://www.vividqr.app/qr-code-stopped-working).
+
+![qrcheck terminal demo](docs/demo.gif)
+
+## Install
+
+Download the archive for your platform from the [latest release](https://github.com/slawekradzyminski/qrcheck/releases/latest), extract it and put `qrcheck` on your `PATH`.
+
+| Platform | Archive |
+|---|---|
+| Linux x64 (GNU) | [`qrcheck-x86_64-unknown-linux-gnu.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-x86_64-unknown-linux-gnu.tar.gz) |
+| Linux arm64 (GNU) | [`qrcheck-aarch64-unknown-linux-gnu.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-aarch64-unknown-linux-gnu.tar.gz) |
+| macOS Apple Silicon | [`qrcheck-aarch64-apple-darwin.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-aarch64-apple-darwin.tar.gz) |
+| macOS Intel | [`qrcheck-x86_64-apple-darwin.tar.gz`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-x86_64-apple-darwin.tar.gz) |
+| Windows x64 | [`qrcheck-x86_64-pc-windows-msvc.zip`](https://github.com/slawekradzyminski/qrcheck/releases/latest/download/qrcheck-x86_64-pc-windows-msvc.zip) |
+
+To build with stable Rust, run the following from the repository root.
 
 ```sh
 cargo install --path . --locked
+```
+
+For a local build without installation use `cargo run --release --locked -- <path>`.
+
+### Dependencies
+
+Images work directly. PDFs need Poppler (`pdftoppm`) and video needs FFmpeg.
+
+```sh
+# macOS
+brew install poppler ffmpeg
+
+# Debian or Ubuntu
+sudo apt install poppler-utils ffmpeg
+```
+
+## Quick demo
+
+Scan the [two-page sample catalogue](tests/fixtures/catalogue.pdf) from the repository root.
+
+```sh
+qrcheck tests/fixtures/catalogue.pdf
+```
+
+```text
+tests/fixtures/catalogue.pdf  (2 pages)
+  page 1  https://yourcafe.example/menu
+  page 1  https://yourcafe.example/menu (duplicate)
+  page 2  wifi
+3 decoded · 0 with issues · 1 repeated URL · offline
+```
+
+Try the image, video and batch examples from the same directory.
+
+```sh
 qrcheck tests/fixtures/static-clean.png
 qrcheck tests/fixtures/catalogue.pdf --report catalogue.html
 qrcheck tests/fixtures/clip.mp4 --interval 0.5 --json
 qrcheck tests/fixtures --report batch.html --report batch.json
 ```
 
-The last example returns status 1 because the fixtures include deliberately poor artwork. Choose fresh report names each time. For a local build without installation use `cargo run --release --locked -- tests/fixtures/clip.mp4`.
+The last example returns status 1 because the fixtures include deliberately poor artwork. Choose fresh report names each time.
 
 ## What gets checked
 
@@ -24,6 +77,8 @@ The last example returns status 1 because the fixtures include deliberately poor
 - Multiple paths and recursive folders. Unsupported extensions inside folders are skipped. The scanner flags later occurrences of the same URL across the batch. Repetition alone does not fail a scan.
 - Contrast below 50%, inverted codes and uncertain or narrow margins. The CLI targets four clear modules and allows 0.25 module for measurement error. A module is one small square in the QR pattern. Rotation, perspective and rasterization affect estimates.
 - JSON includes one-based page or sample indices and pixel coordinates. Images use index 1. HTML reports are self-contained and printable.
+
+## Limitations
 
 **Check the expected count and test a physical proof.** A scan lists successfully decoded codes. It can miss damaged, small or obscured codes, including on a page where other codes decode. It cannot certify print quality or verify that a working URL is the intended destination.
 
@@ -53,4 +108,8 @@ cargo check --lib --locked --no-default-features
 
 The library retains VividQR's single-image and WASM entry points. Use `qrcheck::image::analyze_all` for multiple locations. The CLI is enabled by default. Disable default features for library-only builds.
 
-The starting Rust code and PNG fixtures came from VividQR's qrcheck crate at revision 5e56899. The sample PDF and clip use those synthetic fixtures. This local development repository has no public license yet. Crate publication is disabled.
+## Credits and license
+
+qrcheck grew out of the Rust scanner built for [VividQR](https://www.vividqr.app/). The PDF and video examples use synthetic data.
+
+Released under the [MIT license](LICENSE).

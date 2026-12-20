@@ -1,0 +1,98 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: macos-15
+            target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+          - runner: windows-2022
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Check release version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          test "$GITHUB_REF_NAME" = "v$version"
+      - name: Build
+        run: cargo build --release --locked --target "${{ matrix.target }}"
+      - name: Verify executable
+        run: |
+          executable="target/${{ matrix.target }}/release/qrcheck"
+          if [[ "${{ runner.os }}" == "Windows" ]]; then executable="$executable.exe"; fi
+          "$executable" --json tests/fixtures/static-clean.png
+      - name: Package
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          interpreter=python3
+          if [[ "$RUNNER_OS" == Windows ]]; then interpreter=python; fi
+          "$interpreter" - <<'PY'
+          import os, pathlib, shutil, tarfile, zipfile
+          target = os.environ["TARGET"]
+          windows = os.environ["RUNNER_OS"] == "Windows"
+          executable = "qrcheck.exe" if windows else "qrcheck"
+          stage = pathlib.Path("package")
+          stage.mkdir()
+          shutil.copy2(pathlib.Path("target") / target / "release" / executable, stage / executable)
+          for name in ("README.md", "LICENSE"):
+              shutil.copy2(name, stage / name)
+          if windows:
+              with zipfile.ZipFile(f"qrcheck-{target}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+                  for path in stage.iterdir():
+                      archive.write(path, path.name)
+          else:
+              with tarfile.open(f"qrcheck-{target}.tar.gz", "w:gz") as archive:
+                  for path in stage.iterdir():
+                      archive.add(path, arcname=path.name)
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qrcheck-${{ matrix.target }}
+          path: qrcheck-${{ matrix.target }}.*
+          if-no-files-found: error
+
+  release:
+    needs: [test, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          sha256sum qrcheck-* > SHA256SUMS
+          gh release create "$TAG" qrcheck-* SHA256SUMS --verify-tag --title "$TAG" --notes-file ../docs/release.md
