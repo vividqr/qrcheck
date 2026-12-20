@@ -7,7 +7,7 @@ license = "MIT"
 repository = "https://github.com/slawekradzyminski/qrcheck"
 homepage = "https://www.vividqr.app/qr-code-stopped-working"
 readme = "README.md"
-include = ["src/**", "tests/**", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "docs/demo.gif"]
+include = ["/src/**", "/tests/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/docs/demo.gif"]
 
 [lib]
 crate-type = ["cdylib", "rlib"]
