@@ -2,6 +2,8 @@
 mod check;
 #[path = "qrcheck/media.rs"]
 mod media;
+#[path = "qrcheck/outputs.rs"]
+mod outputs;
 #[path = "qrcheck/report.rs"]
 mod report;
 use clap::Parser;
@@ -13,7 +15,6 @@ use report::{Code, FileReport, Report};
 use std::{
     collections::{HashMap, HashSet},
     fs,
-    io::Write,
     path::{Path, PathBuf},
     process::ExitCode,
 };
@@ -28,7 +29,7 @@ struct Args {
     #[arg(required = true)]
     inputs: Vec<PathBuf>,
     /// Seconds between video samples. Brief appearances can be missed.
-    #[arg(long, default_value_t = 1.0)]
+    #[arg(long, default_value_t = 1.0, allow_negative_numbers = true)]
     interval: f64,
     /// Visit decoded HTTP(S) URLs, including redirects. Only use with trusted inputs.
     #[arg(long)]
@@ -194,6 +195,13 @@ impl Batch {
             _ => Err("Unsupported file type".to_owned()),
         };
         file.error = result.err();
+        if video && file.error.is_none() && file.codes.is_empty() && args.interval > 0.01 {
+            file.note = Some(if args.interval > 0.1 {
+                "Brief appearances can be missed. Try --interval 0.1 to sample more often."
+            } else {
+                "Brief appearances can be missed. Try --interval 0.01 to sample more often."
+            });
+        }
         file
     }
 }
@@ -203,6 +211,10 @@ fn display(report: &Report) {
     let mut warnings = 0;
     let mut duplicates = 0;
     for file in &report.files {
+        if let Some(e) = file.error.as_ref().filter(|_| file.scanned == 0) {
+            println!("{}  Error: {e}", file.path.escape_debug());
+            continue;
+        }
         println!(
             "{}  ({} {}{})",
             file.path.escape_debug(),
@@ -211,9 +223,9 @@ fn display(report: &Report) {
             if file.scanned == 1 { "" } else { "s" }
         );
         if let Some(e) = &file.error {
-            println!("  Error: {e}")
+            println!("  Error: {e}");
         } else if file.codes.is_empty() {
-            println!("  No QR code decoded. {}", file.note.unwrap_or(""))
+            println!("  No QR code decoded. {}", file.note.unwrap_or(""));
         }
         for c in &file.codes {
             total += 1;
@@ -237,6 +249,13 @@ fn display(report: &Report) {
             }
         }
     }
+    if report
+        .files
+        .iter()
+        .all(|file| file.scanned == 0 && file.error.is_some())
+    {
+        return;
+    }
     println!(
         "{total} decoded · {warnings} with issues · {duplicates} repeated URL{} · {}",
         if duplicates == 1 { "" } else { "s" },
@@ -248,18 +267,17 @@ fn display(report: &Report) {
     );
 }
 
+/// True the first time a (canonicalized) input path is seen.
+fn first_input(seen: &mut HashSet<PathBuf>, path: &Path) -> bool {
+    seen.insert(path.canonicalize().unwrap_or_else(|_| path.to_path_buf()))
+}
+
 fn run(args: Args) -> Result<u8, String> {
     if !(0.01..=3600.).contains(&args.interval) {
         return Err("Use an interval between 0.01 and 3600 seconds".into());
     }
-    for path in &args.reports {
-        if !matches!(ext(path).as_str(), "html" | "json") || path.exists() {
-            return Err(format!(
-                "Choose a new .html or .json file for {}",
-                path.display()
-            ));
-        }
-    }
+    let outputs = outputs::prepare(&args.reports)?;
+    let mut seen = HashSet::new();
     let mut report = Report {
         links_checked: args.check_links,
         ..Default::default()
@@ -267,46 +285,45 @@ fn run(args: Args) -> Result<u8, String> {
     let mut batch = Batch::default();
     for input in &args.inputs {
         if input.is_dir() {
-            let start = report.files.len();
+            let mut found = false;
             for entry in walkdir::WalkDir::new(input).sort_by_file_name() {
                 match entry {
                     Ok(e) if e.file_type().is_file() && unit(e.path()).is_some() => {
-                        report.files.push(batch.scan(e.path(), &args))
+                        found = true;
+                        if first_input(&mut seen, e.path()) {
+                            report.files.push(batch.scan(e.path(), &args))
+                        }
                     }
-                    Err(e) => report.files.push(FileReport {
-                        path: input.display().to_string(),
-                        error: Some(e.to_string()),
-                        ..Default::default()
-                    }),
+                    Err(e) => {
+                        found = true;
+                        report.files.push(FileReport {
+                            path: input.display().to_string(),
+                            error: Some(e.to_string()),
+                            ..Default::default()
+                        })
+                    }
                     _ => (),
                 }
             }
-            if start == report.files.len() {
+            if !found {
                 report.files.push(FileReport {
                     path: input.display().to_string(),
                     error: Some("No supported files".into()),
                     ..Default::default()
                 })
             }
-        } else {
+        } else if first_input(&mut seen, input) {
             report.files.push(batch.scan(input, &args))
         }
     }
-    let json = || serde_json::to_string_pretty(&report).expect("serializable report");
+    outputs.write(&report)?;
     if args.json {
-        println!("{}", json())
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).expect("serializable report")
+        )
     } else {
         display(&report)
-    }
-    for path in args.reports {
-        let data = if ext(&path) == "html" {
-            report::html(&report)
-        } else {
-            json()
-        };
-        fs::File::create_new(&path)
-            .and_then(|mut f| f.write_all(data.as_bytes()))
-            .map_err(|e| format!("{}: {e}", path.display()))?;
     }
     Ok(if report.files.iter().any(|f| f.error.is_some()) {
         2

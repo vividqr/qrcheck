@@ -1,4 +1,10 @@
-This release brings the same examples, demo and installation guide to GitHub, [npm](https://www.npmjs.com/package/qrcheck) and [crates.io](https://crates.io/crates/qrcheck). The scanner is unchanged.
+qrcheck 0.1.2 makes batch scans and report exports more predictable.
+
+- Each input path is scanned once, even when you pass both a file and its folder. Separate copies still count toward repeated URLs.
+- Report destinations are checked before scanning. A duplicate path or missing folder stops the run without leaving a partial set of reports.
+- When a video scan finds no QR code, qrcheck suggests how to sample more frequently.
+- Negative sampling intervals now show the allowed range.
+- Missing files show the error without misleading zero counts. Mixed batches still summarize the files scanned.
 
 Scan QR codes in images, PDF catalogues and video clips. Detect repeated URLs, check contrast and margins, and export a printable HTML report or JSON. Scans run offline unless you pass `--check-links`.
 

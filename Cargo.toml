@@ -1,6 +1,6 @@
 [package]
 name = "qrcheck"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "Scan QR codes in images, PDFs and videos before you print or publish. Catch low contrast, tight margins, repeated URLs and broken links with a local Rust CLI."
 keywords = ["qr-code", "cli", "pdf", "video", "preflight"]

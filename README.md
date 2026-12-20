@@ -83,7 +83,9 @@ qrcheck tests/fixtures/clip.mp4 --interval 0.5 --json
 qrcheck tests/fixtures --report batch.html --report batch.json
 ```
 
-The last example returns status 1 because the fixtures include deliberately poor artwork. Choose fresh report names each time.
+The last example returns status 1 because the fixtures include deliberately poor artwork. Choose distinct, unused report names in existing folders. qrcheck checks all report paths before scanning.
+
+If you pass both a folder and a file inside it, qrcheck scans the file once. Separate copies still count as separate inputs.
 
 ## What gets checked
 

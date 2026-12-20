@@ -1,6 +1,6 @@
 {
   "name": "qrcheck",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scan QR codes in images, PDFs and videos before you print or publish. Catch low contrast, tight margins, repeated URLs and broken links with a local Rust CLI.",
   "license": "MIT",
   "homepage": "https://www.vividqr.app/qr-code-stopped-working",
