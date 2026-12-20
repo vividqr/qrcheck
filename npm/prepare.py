@@ -53,6 +53,7 @@ def main():
         binaries[target] = (binary, executable)
     package = json.loads((root / "package.json").read_text())
     package["version"] = sys.argv[2]
+    (root / "README.md").write_bytes((root.parent / "README.md").read_bytes())
     for target, (binary, executable) in binaries.items():
         path = root / "bin" / target / binary
         path.parent.mkdir(parents=True, exist_ok=True)

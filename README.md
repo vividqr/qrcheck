@@ -1,14 +1,24 @@
 # qrcheck
 
 [![CI](https://github.com/vividqr/qrcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/vividqr/qrcheck/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/vividqr/qrcheck/blob/main/LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/vividqr/qrcheck)](https://github.com/vividqr/qrcheck/releases/latest)
 
-Find QR codes in artwork, catalogues and video before they go out. qrcheck is a local command line tool written in Rust. It uses the scanner behind [VividQR](https://www.vividqr.app/) and runs offline by default.
+Scan QR codes in images, PDFs and videos before you print or publish. Catch low contrast, tight margins, repeated URLs and broken links with a local Rust CLI.
 
-Prefer a browser? Try the [free VividQR web checker](https://www.vividqr.app/qr-code-stopped-working).
+**Checking a catalogue?** See which page contains each code. **Reviewing a video?** Find the timestamps where a code was readable. Export a printable HTML report for a designer or JSON for a CI job.
 
-![qrcheck terminal demo](docs/demo.gif)
+```sh
+npx qrcheck flyer.png
+qrcheck catalogue.pdf --report review.html
+qrcheck promo.mp4 --interval 0.5 --json
+```
+
+Scans run offline by default. Add `--check-links` to visit destinations in trusted files. PDF and video scans need [extra tools](https://github.com/vividqr/qrcheck#dependencies).
+
+![qrcheck scans two PDF pages, flags a narrow margin and reports video timestamps](https://raw.githubusercontent.com/vividqr/qrcheck/main/docs/demo.gif)
+
+For a single photo, try the [free VividQR checker](https://www.vividqr.app/qr-code-stopped-working). If you need a new code, [create an editable QR code with VividQR](https://www.vividqr.app/).
 
 ## Install
 
@@ -50,7 +60,7 @@ sudo apt install poppler-utils ffmpeg
 
 ## Quick demo
 
-Scan the [two-page sample catalogue](tests/fixtures/catalogue.pdf) from the repository root.
+Scan the [two-page sample catalogue](https://github.com/vividqr/qrcheck/blob/main/tests/fixtures/catalogue.pdf) from the repository root.
 
 ```sh
 qrcheck tests/fixtures/catalogue.pdf
@@ -115,6 +125,9 @@ Run [QR Preflight by VividQR](https://github.com/marketplace/actions/qr-prefligh
 
 ## Development
 
+The [GitHub README](https://github.com/vividqr/qrcheck#readme) also ships on npm and crates.io. After editing the introduction or bumping the Cargo version, run `python3 scripts/sync-metadata.py` with Python 3.11 or later. CI checks the summaries and the packaged README.
+
+
 ```sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
@@ -129,4 +142,4 @@ The library retains VividQR's single-image and WASM entry points. Use `qrcheck::
 
 qrcheck grew out of the Rust scanner built for [VividQR](https://www.vividqr.app/). The PDF and video examples use synthetic data.
 
-Released under the [MIT license](LICENSE).
+Released under the [MIT license](https://github.com/vividqr/qrcheck/blob/main/LICENSE).

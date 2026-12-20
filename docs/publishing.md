@@ -4,7 +4,7 @@
 
 ## Stable releases
 
-Update Cargo.toml, Cargo.lock, npm/package.json and docs/release.md in one reviewed commit. Run CI on main. Push an annotated tag matching the Cargo version, for example `v0.1.1`.
+Update Cargo.toml, Cargo.lock and docs/release.md. Run `python3 scripts/sync-metadata.py` and commit the updated manifests together. The opening paragraph of README.md supplies both registry descriptions. The npm build copies the complete README and Cargo uses it directly. Registry pages refresh when a version is published. Run CI on main. Push an annotated tag matching the Cargo version, for example `v0.1.1`.
 
 The [release workflow](../.github/workflows/release.yml) checks the version, tests the project, builds and smoke-tests five native binaries and publishes a GitHub Release with checksums. Independent npm and crates.io jobs use short-lived credentials issued through GitHub OIDC. If one fails, fix the account configuration and rerun only failed jobs. Never move a published tag.
 

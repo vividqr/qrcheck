@@ -1,3 +1,5 @@
+This release brings the same examples, demo and installation guide to GitHub, [npm](https://www.npmjs.com/package/qrcheck) and [crates.io](https://crates.io/crates/qrcheck). The scanner is unchanged.
+
 Scan QR codes in images, PDF catalogues and video clips. Detect repeated URLs, check contrast and margins, and export a printable HTML report or JSON. Scans run offline unless you pass `--check-links`.
 
 ### Choose your download
